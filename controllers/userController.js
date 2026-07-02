@@ -159,11 +159,15 @@ const loginStatus = asyncHandler(async (req, res) => {
     return res.json(false);
   }
   // Verify Token
-  const verified = jwt.verify(token, process.env.JWT_SECRET);
-  if (verified) {
-    return res.json(true);
+  try {
+    const verified = jwt.verify(token, process.env.JWT_SECRET);
+    if (verified) {
+      return res.json(true);
+    }
+    return res.json(false);
+  } catch (error) {
+    return res.json(false);
   }
-  return res.json(false);
 });
 
 // Update User
@@ -305,6 +309,10 @@ const resetPassword = asyncHandler(async (req, res) => {
 
   // Find user
   const user = await User.findOne({ _id: userToken.userId });
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
   user.password = password;
   await user.save();
   res.status(200).json({
