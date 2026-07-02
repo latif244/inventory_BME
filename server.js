@@ -14,9 +14,6 @@ const cookieParser = require("cookie-parser")
 const app = express();
 const startCronJobs = require('./utils/cronJobs');
 
-// Initialize Sentry Scheduling Engine immediately on boot
-startCronJobs();
-
 //middelware and static files
 app.use(express.json())
 app.use(cookieParser())
@@ -27,27 +24,16 @@ app.use(cors({
     credentials: true,
 }))
 
-// app.use((req, res, next) => {
-//     console.log(req.path, req.method)
-//     next()
-// })
-
 // Routes Api
 app.use("/api/users", userRouter)
 app.use("/api/products", productRoute)
 app.use("/api/activities", activityRoute)
-// app.use("/api/login", loginUser)
-
 
 
 //Routes
 app.get("/", (req, res) => {
     res.send("HomePage")
 });
-
-app.get("/getData", (req, res) => {
-    res.send(data)
-})
 
 // ErrorMiddle
 app.use(errorHandler);
@@ -57,12 +43,15 @@ app.use(errorHandler);
 // Connect to mongodb
 mongoose.connect(process.env.MONGO_URI)
 .then(() => {
-    
-        app.listen(process.env.PORT, () => {
-            console.log("Server and Database is  Up and running on port", process.env.PORT)
-        })
+    // Start cron jobs only after DB is connected
+    startCronJobs();
 
-        })
-        .catch(err => {
-            console.log(err)
-        })
+    app.listen(process.env.PORT, () => {
+        console.log("Server and Database is  Up and running on port", process.env.PORT)
+    })
+
+    })
+    .catch(err => {
+        console.error("Failed to connect to MongoDB:", err.message)
+        process.exit(1)
+    })

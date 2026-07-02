@@ -87,7 +87,7 @@ const deleteProduct = asyncHandler(async (req, res) => {
 // Update Product
 const updateProduct = asyncHandler(async (req, res) => {
   const { name, category, quantity, price, description, image } = req.body;
-  const { id } = params;
+  const { id } = req.params;
 
   const product = await Product.findById(id);
 

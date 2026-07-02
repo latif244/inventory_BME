@@ -1,6 +1,6 @@
 const cron = require('node-cron');
 const Product = require('../model/productModel');
-const sendEmail = require('./sendEmail');
+const sendEmail = require('./sendMail');
 
 const startCronJobs = () => {
   // Scans exactly at 08:00 AM every single day.
