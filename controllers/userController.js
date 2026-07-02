@@ -5,6 +5,8 @@ const bcrypt = require("bcryptjs");
 const Token = require("../model/tokenModel");
 const crypto = require("crypto");
 const sendMail = require("../utils/sendMail");
+const { setTokenCookie, clearTokenCookie } = require("../utils/cookieHelper");
+const formatUserResponse = require("../utils/formatUserResponse");
 
 // Generate Token
 const generateToken = (id) => {
@@ -44,23 +46,11 @@ const registerUser = asyncHandler(async (req, res) => {
   const token = generateToken(user._id);
 
   // Send HTTP-only cookie
-  res.cookie("token", token, {
-    path: "/",
-    httpOnly: true,
-    expires: new Date(Date.now() + 1000 * 86400), // 1 day
-    sameSite: "none",
-    secure: true,
-  });
+  setTokenCookie(res, token);
 
   if (user) {
-    const { _id, name, email, photo, phone, bio } = user;
     res.status(201).json({
-      _id,
-      name,
-      email,
-      photo,
-      phone,
-      bio,
+      ...formatUserResponse(user),
       token,
     });
   } else {
@@ -92,26 +82,14 @@ const loginUser = asyncHandler(async (req, res) => {
 
   //   Generate Token
   const token = generateToken(user._id);
-  
-  if(passwordIsCorrect){
-   // Send HTTP-only cookie
-  res.cookie("token", token, {
-    path: "/",
-    httpOnly: true,
-    expires: new Date(Date.now() + 1000 * 86400), // 1 day
-    sameSite: "none",
-    secure: true,
-  });
-}
+
+  if (passwordIsCorrect) {
+    // Send HTTP-only cookie
+    setTokenCookie(res, token);
+  }
   if (user && passwordIsCorrect) {
-    const { _id, name, email, photo, phone, bio } = user;
     res.status(200).json({
-      _id,
-      name,
-      email,
-      photo,
-      phone,
-      bio,
+      ...formatUserResponse(user),
       token,
     });
   } else {
@@ -122,13 +100,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
 // Logout User
 const logout = asyncHandler(async (req, res) => {
-  res.cookie("token", "", {
-    path: "/",
-    httpOnly: true,
-    expires: new Date(0),
-    sameSite: "none",
-    secure: true,
-  });
+  clearTokenCookie(res);
   return res.status(200).json({ message: "Successfully Logged Out" });
 });
 
@@ -137,15 +109,7 @@ const getUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
 
   if (user) {
-    const { _id, name, email, photo, phone, bio } = user;
-    res.status(200).json({
-      _id,
-      name,
-      email,
-      photo,
-      phone,
-      bio,
-    });
+    res.status(200).json(formatUserResponse(user));
   } else {
     res.status(400);
     throw new Error("User Not Found");
@@ -179,14 +143,7 @@ const updateUser = asyncHandler(async (req, res) => {
     user.photo = req.body.photo || photo;
 
     const updatedUser = await user.save();
-    res.status(200).json({
-      _id: updatedUser._id,
-      name: updatedUser.name,
-      email: updatedUser.email,
-      photo: updatedUser.photo,
-      phone: updatedUser.phone,
-      bio: updatedUser.bio,
-    });
+    res.status(200).json(formatUserResponse(updatedUser));
   } else {
     res.status(404);
     throw new Error("User not found");
