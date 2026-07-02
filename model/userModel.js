@@ -21,9 +21,7 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: [ true, "Add a password"],
-        minLength: [6, "Password must be up to 8 characters"],
-        // maxLength: [23, "Password must not be more than 23 characters"],
-        unique: true,
+        minLength: [6, "Password must be at least 6 characters"],
     },
     photo:{
         type: String,

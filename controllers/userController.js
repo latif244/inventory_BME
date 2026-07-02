@@ -61,7 +61,6 @@ const registerUser = asyncHandler(async (req, res) => {
       photo,
       phone,
       bio,
-      token,
     });
   } else {
     res.status(400);
@@ -112,7 +111,6 @@ const loginUser = asyncHandler(async (req, res) => {
       photo,
       phone,
       bio,
-      token,
     });
   } else {
     res.status(400);
@@ -238,7 +236,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
 
   // Create Reste Token
   let resetToken = crypto.randomBytes(32).toString("hex") + user._id;
-  console.log(resetToken);
+
 
   // Hash token before saving to DB
   const hashedToken = crypto
@@ -285,6 +283,12 @@ const forgotPassword = asyncHandler(async (req, res) => {
 const resetPassword = asyncHandler(async (req, res) => {
   const { password } = req.body;
   const { resetToken } = req.params;
+
+  // Validate new password
+  if (!password || password.length < 6) {
+    res.status(400);
+    throw new Error("Password must be at least 6 characters");
+  }
 
   // Hash token, then compare to Token in DB
   const hashedToken = crypto

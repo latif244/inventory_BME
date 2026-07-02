@@ -10,10 +10,7 @@ const sendMail = async(subject, message, send_to , sent_from, reply_to) => {
         port: 587,
         auth: {
             user: process.env.EMAIL_USER,
-            user: process.env.EMAIL_PASS,
-        },
-        tls: {
-            rejectUnauthorized: false
+            pass: process.env.EMAIL_PASS,
         }
     })
 
